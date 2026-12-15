@@ -1,0 +1,2 @@
+# Runtime dependencies bundled into the Lambda package.
+redis==8.2.1

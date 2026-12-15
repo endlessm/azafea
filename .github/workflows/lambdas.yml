@@ -1,0 +1,78 @@
+name: Azafea Lambdas
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'lambdas-v*'
+    paths:
+      - 'lambdas/**'
+      - '.github/workflows/lambdas.yml'
+  pull_request:
+    paths:
+      - 'lambdas/**'
+      - '.github/workflows/lambdas.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test and Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lambdas
+    services:
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6379:6379
+    env:
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: flake8
+      - name: Type check
+        run: mypy
+      - name: Test
+        run: pytest --cov=azafea_lambdas --cov-fail-under=100
+      - name: Build package
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/lambdas-v* ]]; then
+            VERSION="${GITHUB_REF_NAME#lambdas-v}"
+          else
+            VERSION="$(git rev-parse --short HEAD)"
+          fi
+          python build.py --version "$VERSION"
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: azafea-lambdas
+          path: lambdas/dist/
+
+  release:
+    name: Publish Release
+    if: startsWith(github.ref, 'refs/tags/lambdas-v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: azafea-lambdas
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Azafea Lambdas ${GITHUB_REF_NAME#lambdas-v}" \
+            --notes "Lambda deployment package. Verify with: sha256sum -c *.sha256"
