@@ -30,6 +30,7 @@ DEFAULT_PASSWORD = 'CHANGE ME!!'
 
 class InvalidConfigurationError(Exception):
     def __init__(self, errors: List[ErrorDetails]) -> None:
+        super().__init__(errors)
         self.errors = errors
 
     def __str__(self) -> str:
