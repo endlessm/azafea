@@ -56,4 +56,5 @@ def response(status: int, body: str = '',
 
 
 def json_response(status: int, obj: Any) -> Response:
-    return response(status, json.dumps(obj), 'application/json; charset=utf-8')
+    body = json.dumps(obj, separators=(',', ':'))
+    return response(status, body, 'application/json; charset=utf-8')
