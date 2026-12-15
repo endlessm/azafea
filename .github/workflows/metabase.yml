@@ -10,7 +10,7 @@ jobs:
   metabase:
     name: Update Documentation on Metabase
     runs-on: ubuntu-latest
-    container: python:3.11-alpine
+    container: python:3.13-alpine
     env:
       METABASE_API_KEY: ${{ secrets.METABASE_API_KEY }}
       METABASE_DRY_RUN: >-

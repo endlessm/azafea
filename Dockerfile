@@ -1,4 +1,4 @@
-FROM registry.hub.docker.com/library/python:3.11-alpine
+FROM registry.hub.docker.com/library/python:3.13-alpine
 
 RUN apk add --update --no-cache ca-certificates && \
     wget https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -O /usr/local/share/ca-certificates/rds.crt && \
