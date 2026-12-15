@@ -28,7 +28,7 @@ jobs:
           postgresql-dev
       - name: Install Pipenv
         run: pip install --no-cache-dir pipenv
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Dev Dependencies
         run: pipenv sync --dev
       - name: Upload Documentation
