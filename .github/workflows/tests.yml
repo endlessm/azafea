@@ -11,10 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build Docker Image
-        run: docker build --tag azafea-tests .
-      - name: Save Docker Image
-        run: docker save azafea-tests > docker-image.tar
+      - name: Build Docker Images
+        run: |
+          docker build --target test --tag azafea-tests .
+          docker build --tag azafea .
+      - name: Save Docker Images
+        run: docker save azafea-tests azafea > docker-image.tar
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -102,5 +104,5 @@ jobs:
 
       - name: Upload the image
         run: |
-          docker tag azafea-tests endlessm/azafea
+          docker tag azafea endlessm/azafea
           docker push endlessm/azafea
