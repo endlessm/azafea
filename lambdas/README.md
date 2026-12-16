@@ -6,7 +6,7 @@ separate services:
 
 | Handler | Replaces | Requests | Redis lists |
 |---|---|---|---|
-| `azafea_lambdas.metrics_proxy.handler` | [azafea-metrics-proxy](https://github.com/endlessm/azafea-metrics-proxy) | `PUT /{2,3}/<sha512>` | `metrics-2`, `metrics-3` |
+| `azafea_lambdas.metrics_proxy.handler` | [azafea-metrics-proxy](https://github.com/endlessm/azafea-metrics-proxy) | `PUT /3/<sha512>` | `metrics-3` |
 | `azafea_lambdas.activation.handler` | [eos-activation-server](https://github.com/endlessm/eos-activation-server) | `PUT /v1/activate`, `PUT /v1/ping`, `GET /health` | `activation-1`, `ping-1` |
 
 The records they queue are the ones Azafea's `endless` event processors read.
