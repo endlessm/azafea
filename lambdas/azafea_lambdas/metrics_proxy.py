@@ -10,12 +10,12 @@
 
 This replaces azafea-metrics-proxy, and answers the same requests:
 
-* ``PUT /{2,3}/<sha512>``: the body (optionally gzipped, as announced by the
+* ``PUT /3/<sha512>``: the body (optionally gzipped, as announced by the
   ``X-Endless-Content-Encoding`` header) must match the SHA-512 in the path. It
-  is pushed onto the ``metrics-<version>`` list, prefixed with the time it was
+  is pushed onto the ``metrics-3`` list, prefixed with the time it was
   received as a little-endian 64-bit timestamp in microseconds.
-* ``PUT /{0,1}/<sha512>``: obsolete, accepted and dropped so clients stop
-  retrying.
+* ``PUT /{0,1,2}/<sha512>``: older formats, accepted and dropped so clients
+  stop retrying.
 * any ``GET`` or ``POST``: a static OK, for old clients and health checks.
 """
 
@@ -66,7 +66,7 @@ def gunzip(data: bytes) -> bytes:
 
 
 def put_metrics(request: Request, version: str, provided_hash: str) -> Response:
-    if version in ('0', '1'):
+    if version in ('0', '1', '2'):
         # Return OK so clients don't retry forever
         return response(200, 'OK')
 
