@@ -10,7 +10,7 @@ jobs:
   metabase:
     name: Update Documentation on Metabase
     runs-on: ubuntu-latest
-    container: python:3.11-alpine
+    container: python:3.13-alpine
     env:
       METABASE_API_KEY: ${{ secrets.METABASE_API_KEY }}
       METABASE_DRY_RUN: >-
@@ -28,7 +28,7 @@ jobs:
           postgresql-dev
       - name: Install Pipenv
         run: pip install --no-cache-dir pipenv
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Dev Dependencies
         run: pipenv sync --dev
       - name: Upload Documentation

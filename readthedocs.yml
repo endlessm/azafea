@@ -10,7 +10,7 @@ build:
 
   tools:
     # Keep this in sync with the Dockerfile python image version.
-    python: "3.11"
+    python: "3.13"
 
   # System packages needed for python requirements.
   apt_packages:

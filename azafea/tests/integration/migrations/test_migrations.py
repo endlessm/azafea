@@ -23,7 +23,7 @@ class TestEmptyMigrations(IntegrationTest):
         assert len(migrations) == 1
 
         migration = migrations[0].read_text('utf-8')
-        assert 'down_revision = None'
+        assert 'down_revision = None' in migration
         assert 'depends_on = None' in migration
         assert "branch_labels = ('test_make_empty_migration',)" in migration
         assert '\n'.join([
@@ -54,7 +54,7 @@ class TestMigrations(IntegrationTest):
         with open(generated_migrations[0], 'r') as f:
             migration = f.read()
 
-        assert 'down_revision = None'
+        assert 'down_revision = None' in migration
         assert 'depends_on = None' in migration
         assert "branch_labels = ('test_make_migration',)" in migration
         assert '\n'.join([

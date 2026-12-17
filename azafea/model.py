@@ -249,7 +249,7 @@ class PostgresqlConnectionError(Exception):
 
 metadata = MetaData(naming_convention=NAMING_CONVENTION)
 Base = declarative_base(cls=BaseModel, constructor=BaseModel.__init__, metadata=metadata)
-views = {}
+views: Dict[str, Table] = {}
 
 
 class ViewMeta(DeclarativeMeta):

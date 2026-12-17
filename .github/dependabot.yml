@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      # Group updates for actions owned by GitHub into one PR: they often update
+      # them all at once to bump the Node.JS version.
+      github:
+        patterns:
+          - "actions/*"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Moving to SQLAlchemy 1.4 or 2.0 needs code changes.
+      - dependency-name: "sqlalchemy"
+        versions: [">=1.4"]
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
