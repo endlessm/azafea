@@ -3,18 +3,26 @@ on:
   push:
     branches:
       - master
-  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   metabase:
     name: Update Documentation on Metabase
-    runs-on: ubuntu-latest
+    # Metabase's API is only reachable from inside the Endless network, so
+    # this runs on a RunsOn runner rather than a GitHub-hosted one. A small
+    # burstable ARM instance is plenty for a Sphinx build.
+    # https://runs-on.com/configuration/job-labels/
+    runs-on:
+      - runs-on=${{ github.run_id }}/family=t4g.small/image=ubuntu24-full-arm64
+    # The API key is an environment secret, available only to master.
+    environment: metabase
     container: python:3.13-alpine
     env:
+      METABASE_URL: https://metabase.endlessm.com/api
       METABASE_API_KEY: ${{ secrets.METABASE_API_KEY }}
-      METABASE_DRY_RUN: >-
-        ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
     steps:
       - name: Install system dependencies
         run: |
