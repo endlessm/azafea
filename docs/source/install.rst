@@ -68,10 +68,13 @@ Azafea
 ------
 
 The easiest deployment method is also to use Docker. The image is published on
-`Docker Hub`_ and can be downloaded by running ``sudo docker pull
-docker.io/endlessm/azafea``.
+the `GitHub Container Registry`_ for amd64 and arm64. Each release is tagged
+with its version, and each commit on the master branch with ``git-`` followed
+by the commit hash; there is no ``latest`` tag. For example::
 
-.. _Docker Hub: https://hub.docker.com/r/endlessm/azafea
+    $ sudo docker pull ghcr.io/endlessm/azafea:v2026.12.0
+
+.. _GitHub Container Registry: https://github.com/endlessm/azafea/pkgs/container/azafea
 
 If you prefer, you can first get the sources and build the Docker image
 locally::
@@ -118,9 +121,9 @@ Running
 =======
 
 .. note::
-    The commands below all assume that you're using the Docker Hub image with
+    The commands below all assume that you're using the published image with
     environment variable configuration. If you're using a built image, adapt
-    the ``docker.io/endlessm/azafea`` argument to use the tag you passed in
+    the ``ghcr.io/endlessm/azafea:v2026.12.0`` argument to use the tag you passed in
     ``--tag``. See the end of this section if you want to use a local
     configuration file.
 
@@ -132,7 +135,7 @@ command::
                       --env=REDIS_PASSWORD=S3cretRedisP@ssw0rd \
                       --env=POSTGRES_HOST=localhost \
                       --env=POSTGRES_PASSWORD=S3cretPgAdminP@ssw0rd \
-                      docker.io/endlessm/azafea \
+                      ghcr.io/endlessm/azafea:v2026.12.0 \
                       print-config
 
 If everything is the way you want it, it is time to initialize the database,
@@ -142,7 +145,7 @@ creating all the tables::
                       --env=REDIS_PASSWORD=S3cretRedisP@ssw0rd \
                       --env=POSTGRES_HOST=localhost \
                       --env=POSTGRES_PASSWORD=S3cretPgAdminP@ssw0rd \
-                      docker.io/endlessm/azafea \
+                      ghcr.io/endlessm/azafea:v2026.12.0 \
                       migratedb
 
 Finally, you can run Azafea::
@@ -151,7 +154,7 @@ Finally, you can run Azafea::
                       --env=REDIS_PASSWORD=S3cretRedisP@ssw0rd \
                       --env=POSTGRES_HOST=localhost \
                       --env=POSTGRES_PASSWORD=S3cretPgAdminP@ssw0rd \
-                      docker.io/endlessm/azafea
+                      ghcr.io/endlessm/azafea:v2026.12.0
 
 If you're using a local configuration file, 2 changes are needed. First, rather
 than passing ``--env`` to ``docker run``, the file needs to be mounted into the
@@ -177,5 +180,5 @@ command every time you update::
                       --env=REDIS_PASSWORD=S3cretRedisP@ssw0rd \
                       --env=POSTGRES_HOST=localhost \
                       --env=POSTGRES_PASSWORD=S3cretPgAdminP@ssw0rd \
-                      docker.io/endlessm/azafea \
+                      ghcr.io/endlessm/azafea:v2026.12.0 \
                       migratedb

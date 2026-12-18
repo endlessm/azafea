@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - master
+    tags:
+      - 'v*'
   pull_request:
 
 jobs:
@@ -84,29 +86,94 @@ jobs:
       - name: Documentation Building Test
         run: docker run --rm --network=host --entrypoint="" azafea-tests pipenv run doc -nW --keep-going
 
-  push:
-    name: Upload the Docker image to Docker Hub
-    runs-on: ubuntu-latest
-    # We only want to publish a new image when the master branch changes, not
-    # for PRs and only if tests finish successfully.
-    needs: tests
-    if: github.event_name == 'push'
+  publish:
+    name: Publish the ${{ matrix.platform }} image
+    # Publish only for pushes to master and version tags, not for pull
+    # requests, and only if the tests pass.
+    needs: [tests, lint, doc]
+    if: github.event_name == 'push' && github.repository == 'endlessm/azafea'
+    strategy:
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - name: Login to Docker Hub
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to the GitHub Container Registry
         uses: docker/login-action@v4
         with:
-          username: '${{ secrets.DOCKERHUB_USERNAME }}'
-          password: '${{ secrets.DOCKERHUB_TOKEN }}'
-
-      - name: Get Docker Image
-        uses: actions/download-artifact@v8
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7
         with:
-          name: image
-
-      - name: Load Docker Image
-        run: docker load < docker-image.tar
-
-      - name: Upload the image
+          context: .
+          target: runtime
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=ghcr.io/${{ github.repository }},push-by-digest=true,name-canonical=true,push=true
+      - name: Save the digest
         run: |
-          docker tag azafea endlessm/azafea
-          docker push endlessm/azafea
+          mkdir -p /tmp/digests
+          touch "/tmp/digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ strategy.job-index }}
+          path: /tmp/digests/*
+          retention-days: 1
+
+  manifest:
+    name: Publish the multi-platform image
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: /tmp/digests
+          pattern: digest-*
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to the GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Every image is tagged git-<commit>; version tags also get
+      # v<version>. There is no "latest": deployments pin a digest.
+      - name: Create the image index
+        working-directory: /tmp/digests
+        run: |
+          tags=(-t "$IMAGE:git-$GITHUB_SHA")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tags+=(-t "$IMAGE:$GITHUB_REF_NAME")
+          fi
+          sources=()
+          for digest in *; do
+            sources+=("$IMAGE@sha256:$digest")
+          done
+          docker buildx imagetools create "${tags[@]}" "${sources[@]}"
+      - name: Record the digest
+        run: |
+          digest=$(docker buildx imagetools inspect "$IMAGE:git-$GITHUB_SHA" \
+            --format '{{json .Manifest.Digest}}' | tr -d '"')
+          {
+            echo "### Image"
+            echo
+            echo "\`$IMAGE@$digest\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
