@@ -1,6 +1,6 @@
 # Common base for all stages: runtime libraries, CA certificates, the
 # azafea user, the virtual environment location and the configuration.
-FROM registry.hub.docker.com/library/python:3.13-alpine AS base
+FROM registry.hub.docker.com/library/python:3.15-alpine AS base
 
 RUN apk add --update --no-cache \
         ca-certificates \
